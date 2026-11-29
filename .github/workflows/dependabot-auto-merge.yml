@@ -1,0 +1,41 @@
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: [language metrics tests]
+    types: [completed]
+    branches:
+      - 'dependabot/github_actions/**'
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # Dependabot updates files under .github/workflows.
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the tested commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+          PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # GitHub can leave workflow_run.pull_requests empty for Dependabot runs.
+          PR_NUMBER=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main -f "head=$GITHUB_REPOSITORY_OWNER:$PR_HEAD_REF" | \
+            jq -r --arg sha "$PR_HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .[] | select(.user.login == "dependabot[bot]" and (.draft | not)
+                and .head.sha == $sha and .head.repo.full_name == $repo) | .number
+            ')
+
+          if [[ -n "$PR_NUMBER" ]]; then
+            gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$PR_HEAD_SHA"
+          fi
