@@ -44,7 +44,7 @@ jobs:
           METRICS_USER: '86'
           METRICS_REBUILD_HISTORY: ${{ inputs.rebuild_history && '1' || '0' }}
         run: node scripts/metrics-base/generate.mjs
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: metrics-base
           path: |
@@ -75,7 +75,7 @@ jobs:
           METRICS_DAYS: '14'
           METRICS_OUTPUT: ../../languages.svg
         run: node generate.mjs
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: metrics-languages
           path: languages.svg
