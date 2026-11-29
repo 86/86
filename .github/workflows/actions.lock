@@ -3,6 +3,7 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/dependabot-auto-merge.yml': []
     '.github/workflows/metrics-languages-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'pnpm/setup@v3.2.0'
