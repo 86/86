@@ -62,7 +62,7 @@ jobs:
         with:
           ref: ${{ github.ref }}
           persist-credentials: false
-      - uses: pnpm/setup@v3.0.0
+      - uses: pnpm/setup@v3.2.0
         with:
           working-directory: scripts/metrics-languages
           runtime: node@24
